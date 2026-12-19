@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <title>Journey Road to $1M — Risk &amp; Session Tracker</title>
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="apple-touch-icon" href="./favicon.svg" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body>
   <div class="app-shell">
@@ -114,52 +115,67 @@
                   <input type="number" step="0.01" min="0" id="rk-balance" value="10000" />
                 </label>
                 <label>
-                  Risk Per Trade (%)
-                  <input type="number" step="0.1" min="0.1" max="100" id="rk-pct" value="1" />
+                  Risk Input Mode
+                  <select id="rk-mode">
+                    <option value="pct">Risk by % of Account</option>
+                    <option value="dollar">Risk by Fixed Dollar ($)</option>
+                  </select>
                 </label>
               </div>
               <div class="row-2">
+                <label id="rk-pct-wrap">
+                  Risk Per Trade (%)
+                  <input type="number" step="0.1" min="0.1" max="100" id="rk-pct" value="1" />
+                </label>
+                <label id="rk-dollar-wrap" style="display:none;">
+                  Fixed Dollar Risk ($)
+                  <input type="number" step="1" min="1" id="rk-fixed-dollar" value="100" />
+                </label>
                 <label>
                   Stop Loss (Pips / Points)
                   <input type="number" step="0.1" min="0.1" id="rk-sl" value="20" />
                 </label>
-                <label>
-                  Symbol / Instrument
+              </div>
+              <div class="row-2">
+                <div class="field-group">
+                  <span class="field-label">Symbol / Instrument</span>
                   <select id="rk-preset">
                     <optgroup label="Forex Majors">
-                      <option value="10">EUR/USD ($10 / pip)</option>
-                      <option value="10">GBP/USD ($10 / pip)</option>
-                      <option value="10">AUD/USD ($10 / pip)</option>
-                      <option value="10">NZD/USD ($10 / pip)</option>
-                      <option value="6.5">USD/JPY (~$6.50 / pip)</option>
-                      <option value="7.3">USD/CAD (~$7.30 / pip)</option>
-                      <option value="11.3">USD/CHF (~$11.30 / pip)</option>
+                      <option value="10" data-pipsize="0.0001" data-dec="5">EUR/USD ($10 / pip)</option>
+                      <option value="10" data-pipsize="0.0001" data-dec="5">GBP/USD ($10 / pip)</option>
+                      <option value="10" data-pipsize="0.0001" data-dec="5">AUD/USD ($10 / pip)</option>
+                      <option value="10" data-pipsize="0.0001" data-dec="5">NZD/USD ($10 / pip)</option>
+                      <option value="6.5" data-pipsize="0.01" data-dec="3">USD/JPY (~$6.50 / pip)</option>
+                      <option value="7.3" data-pipsize="0.0001" data-dec="5">USD/CAD (~$7.30 / pip)</option>
+                      <option value="11.3" data-pipsize="0.0001" data-dec="5">USD/CHF (~$11.30 / pip)</option>
                     </optgroup>
                     <optgroup label="Metals &amp; Commodities">
-                      <option value="10">XAU/USD Gold ($10 / 0.10 move)</option>
-                      <option value="50">XAG/USD Silver ($50 / 0.01 move)</option>
-                      <option value="10">USOIL WTI ($10 / 0.01 move)</option>
+                      <option value="10" data-pipsize="0.1" data-dec="2">XAU/USD Gold ($10 / 0.10 move)</option>
+                      <option value="50" data-pipsize="0.01" data-dec="3">XAG/USD Silver ($50 / 0.01 move)</option>
+                      <option value="10" data-pipsize="0.01" data-dec="2">USOIL WTI ($10 / 0.01 move)</option>
                     </optgroup>
                     <optgroup label="Indices">
-                      <option value="1">NAS100 / US100 ($1 / point)</option>
-                      <option value="1">US30 Dow ($1 / point)</option>
-                      <option value="1">SPX500 ($1 / point)</option>
-                      <option value="1.08">GER40 DAX (~$1.08 / point)</option>
+                      <option value="1" data-pipsize="1" data-dec="2">NAS100 / US100 ($1 / point)</option>
+                      <option value="1" data-pipsize="1" data-dec="2">US30 Dow ($1 / point)</option>
+                      <option value="1" data-pipsize="1" data-dec="2">SPX500 ($1 / point)</option>
+                      <option value="1.08" data-pipsize="1" data-dec="2">GER40 DAX (~$1.08 / point)</option>
                     </optgroup>
                     <optgroup label="Crypto">
-                      <option value="1">BTC/USD ($1 / $1 move per 1 BTC)</option>
-                      <option value="1">ETH/USD ($1 / $1 move per 1 ETH)</option>
-                      <option value="1">SOL/USD ($1 / $1 move per 1 SOL)</option>
+                      <option value="1" data-pipsize="1" data-dec="2">BTC/USD ($1 / $1 move per 1 BTC)</option>
+                      <option value="1" data-pipsize="1" data-dec="2">ETH/USD ($1 / $1 move per 1 ETH)</option>
+                      <option value="1" data-pipsize="1" data-dec="2">SOL/USD ($1 / $1 move per 1 SOL)</option>
                     </optgroup>
-                    <option value="custom">Custom Pip / Point Value</option>
+                    <option value="custom" data-pipsize="0.0001" data-dec="4">Custom Pip / Point Value</option>
                   </select>
-                </label>
+                </div>
               </div>
               <div class="row-2">
                 <label>
                   Pip / Point Value ($ per 1.00 lot)
                   <input type="number" step="0.01" min="0.01" id="rk-pipval" value="10" />
                 </label>
+              </div>
+              <div class="row-2">
                 <label>
                   Risk-to-Reward Ratio
                   <select id="rk-rr">
@@ -170,6 +186,10 @@
                     <option value="5">1:5 Risk-to-Reward</option>
                   </select>
                 </label>
+                <label>
+                  Daily Loss Limit (%)
+                  <input type="number" step="0.5" min="0.5" max="100" id="rk-dailylimit" value="3" />
+                </label>
               </div>
               <div class="row-2">
                 <label>
@@ -177,13 +197,16 @@
                   <input type="number" step="any" id="rk-entry" placeholder="e.g. 2650.00" />
                 </label>
                 <label>
-                  Stop Loss Price (Optional)
-                  <input type="number" step="any" id="rk-sl-price" placeholder="e.g. 2645.00" />
+                  Direction
+                  <select id="rk-dir">
+                    <option value="long">Long (Buy)</option>
+                    <option value="short">Short (Sell)</option>
+                  </select>
                 </label>
               </div>
               <label>
-                Daily Loss Limit (%)
-                <input type="number" step="0.5" min="0.5" max="100" id="rk-dailylimit" value="3" />
+                Manual Stop Loss Price (Optional — leave blank to auto-calculate)
+                <input type="number" step="any" id="rk-sl-price" placeholder="Auto from Entry &amp; SL Pips" />
               </label>
             </div>
           </div>
@@ -211,10 +234,17 @@
         <div class="card" style="margin-top: 20px;">
           <div class="card-head" style="flex-wrap: wrap; gap: 12px;">
             <div>
-              <h3>Monthly Target Breakdown (1:1.5 R:R)</h3>
-              <span class="muted">Exact math to hit $100,000/month</span>
+              <h3 id="mb-title">Monthly Target Breakdown (1:1.5 &amp; 1:2 R:R)</h3>
+              <span class="muted">Exact math &amp; full explanation to hit your monthly goal</span>
             </div>
             <div class="schedule-controls">
+              <label class="inline-mini">R:R
+                <select id="mb-rr" style="padding:6px 8px; font-size:13px;">
+                  <option value="1.5" selected>1:1.5 R:R</option>
+                  <option value="2">1:2 R:R</option>
+                  <option value="3">1:3 R:R</option>
+                </select>
+              </label>
               <label class="inline-mini">Monthly Goal $
                 <input type="number" id="mb-goal" value="100000" min="1000" step="5000" style="width:105px;" />
               </label>
@@ -223,7 +253,7 @@
               </label>
             </div>
           </div>
-          <div class="kpi-grid" style="margin-bottom: 0;">
+          <div class="kpi-grid" style="margin-bottom: 14px;">
             <div class="kpi-card">
               <span class="kpi-label">Daily Target (20 days)</span>
               <strong class="kpi-value pos" id="mb-daily">$5,000.00</strong>
@@ -240,35 +270,36 @@
               <span class="kpi-sub" id="mb-trades-needed">0 trades/month needed</span>
             </div>
             <div class="kpi-card">
-              <span class="kpi-label">Capital Needed (1% Risk)</span>
+              <span class="kpi-label">Capital Needed</span>
               <strong class="kpi-value" id="mb-cap-needed">$0.00</strong>
               <span class="kpi-sub" id="mb-cap-sub">For ~20 trades/month</span>
             </div>
           </div>
+          <div class="goal-mini" id="mb-explain" style="font-size: 13px; line-height: 1.6;"></div>
         </div>
 
         <div class="grid-form-table" style="margin-top: 20px;">
           <div class="card">
-            <h3>Weekly Road to $1,000,000</h3>
+            <h3 id="cmp-card-title">Weekly Road to $1,000,000</h3>
             <div class="stack-form">
               <label>
                 Starting Balance ($)
                 <input type="number" step="50" min="1" id="cmp-start" value="100" />
               </label>
               <label>
+                Target Goal ($)
+                <input type="number" step="1000" min="100" id="cmp-target" value="1000000" />
+              </label>
+              <label>
                 Weekly Growth Target (%)
                 <input type="number" step="0.5" min="0.5" max="100" id="cmp-rate" value="8" />
               </label>
-              <label>
-                Weekly Deposit ($)
-                <input type="number" step="25" min="0" id="cmp-deposit" value="50" />
-              </label>
               <div class="goal-mini" style="margin-top: 6px;">
                 <div class="goal-mini-row">
-                  <span>Time to Reach $1,000,000</span>
+                  <span id="cmp-time-label">Time to Reach $1,000,000</span>
                   <strong class="pos" id="cmp-time">—</strong>
                 </div>
-                <p class="muted" id="cmp-summary">Hit your weekly target, then stop trading for the week.</p>
+                <p class="muted" id="cmp-summary">Pure trading compounding to your target.</p>
               </div>
             </div>
           </div>
@@ -695,10 +726,17 @@
         <div class="card" style="margin-top: 20px;">
           <div class="card-head" style="flex-wrap: wrap; gap: 12px;">
             <div>
-              <h3>Monthly Target Breakdown (1:1.5 R:R)</h3>
-              <span class="muted">Exact math to hit $100,000/month</span>
+              <h3 id="mb-title">Monthly Target Breakdown (1:1.5 &amp; 1:2 R:R)</h3>
+              <span class="muted">Exact math &amp; full explanation to hit your monthly goal</span>
             </div>
             <div class="schedule-controls">
+              <label class="inline-mini">R:R
+                <select id="mb-rr" style="padding:6px 8px; font-size:13px;">
+                  <option value="1.5" selected>1:1.5 R:R</option>
+                  <option value="2">1:2 R:R</option>
+                  <option value="3">1:3 R:R</option>
+                </select>
+              </label>
               <label class="inline-mini">Monthly Goal $
                 <input type="number" id="mb-goal" value="100000" min="1000" step="5000" style="width:105px;" />
               </label>
@@ -707,7 +745,7 @@
               </label>
             </div>
           </div>
-          <div class="kpi-grid" style="margin-bottom: 0;">
+          <div class="kpi-grid" style="margin-bottom: 14px;">
             <div class="kpi-card">
               <span class="kpi-label">Daily Target (20 days)</span>
               <strong class="kpi-value pos" id="mb-daily">$5,000.00</strong>
@@ -724,11 +762,12 @@
               <span class="kpi-sub" id="mb-trades-needed">0 trades/month needed</span>
             </div>
             <div class="kpi-card">
-              <span class="kpi-label">Capital Needed (1% Risk)</span>
+              <span class="kpi-label">Capital Needed</span>
               <strong class="kpi-value" id="mb-cap-needed">$0.00</strong>
               <span class="kpi-sub" id="mb-cap-sub">For ~20 trades/month</span>
             </div>
           </div>
+          <div class="goal-mini" id="mb-explain" style="font-size: 13px; line-height: 1.6;"></div>
         </div>
 
         <div class="grid-form-table" style="margin-top: 20px;">
@@ -802,10 +841,17 @@
         <div class="card" style="margin-top: 20px;">
           <div class="card-head" style="flex-wrap: wrap; gap: 12px;">
             <div>
-              <h3>Monthly Target Breakdown (1:1.5 R:R)</h3>
-              <span class="muted">Exact math to hit $100,000/month</span>
+              <h3 id="mb-title">Monthly Target Breakdown (1:1.5 &amp; 1:2 R:R)</h3>
+              <span class="muted">Exact math &amp; full explanation to hit your monthly goal</span>
             </div>
             <div class="schedule-controls">
+              <label class="inline-mini">R:R
+                <select id="mb-rr" style="padding:6px 8px; font-size:13px;">
+                  <option value="1.5" selected>1:1.5 R:R</option>
+                  <option value="2">1:2 R:R</option>
+                  <option value="3">1:3 R:R</option>
+                </select>
+              </label>
               <label class="inline-mini">Monthly Goal $
                 <input type="number" id="mb-goal" value="100000" min="1000" step="5000" style="width:105px;" />
               </label>
@@ -814,7 +860,7 @@
               </label>
             </div>
           </div>
-          <div class="kpi-grid" style="margin-bottom: 0;">
+          <div class="kpi-grid" style="margin-bottom: 14px;">
             <div class="kpi-card">
               <span class="kpi-label">Daily Target (20 days)</span>
               <strong class="kpi-value pos" id="mb-daily">$5,000.00</strong>
@@ -831,11 +877,12 @@
               <span class="kpi-sub" id="mb-trades-needed">0 trades/month needed</span>
             </div>
             <div class="kpi-card">
-              <span class="kpi-label">Capital Needed (1% Risk)</span>
+              <span class="kpi-label">Capital Needed</span>
               <strong class="kpi-value" id="mb-cap-needed">$0.00</strong>
               <span class="kpi-sub" id="mb-cap-sub">For ~20 trades/month</span>
             </div>
           </div>
+          <div class="goal-mini" id="mb-explain" style="font-size: 13px; line-height: 1.6;"></div>
         </div>
 
         <div class="grid-form-table" style="margin-top: 20px;">
@@ -892,6 +939,6 @@
     </main>
   </div>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

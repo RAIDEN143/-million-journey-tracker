@@ -808,17 +808,23 @@ function renderRoadmap() {
 // RISK CALCULATOR & WEEKLY COMPOUNDING
 // ==========================================
 const rkBalance = document.getElementById('rk-balance');
+const rkMode = document.getElementById('rk-mode');
 const rkPct = document.getElementById('rk-pct');
+const rkFixedDollar = document.getElementById('rk-fixed-dollar');
+const rkPctWrap = document.getElementById('rk-pct-wrap');
+const rkDollarWrap = document.getElementById('rk-dollar-wrap');
 const rkSl = document.getElementById('rk-sl');
 const rkPreset = document.getElementById('rk-preset');
 const rkPipval = document.getElementById('rk-pipval');
 const rkDailyLimit = document.getElementById('rk-dailylimit');
 const rkRr = document.getElementById('rk-rr');
 const rkEntry = document.getElementById('rk-entry');
+const rkDir = document.getElementById('rk-dir');
 const rkSlPrice = document.getElementById('rk-sl-price');
 const rkBuffer = document.getElementById('rk-buffer');
 const mbGoal = document.getElementById('mb-goal');
 const mbWinrate = document.getElementById('mb-winrate');
+const mbRr = document.getElementById('mb-rr');
 const rkPlanMode = document.getElementById('rk-plan-mode');
 const rkPlanRules = document.getElementById('rk-plan-rules');
 
@@ -880,24 +886,168 @@ rkPreset.addEventListener('change', () => {
 
 rkPipval.addEventListener('input', () => {
   rkPreset.value = 'custom';
+  rkPreset._syncCustomUI?.();
 });
 
-[rkBalance, rkPct, rkSl, rkPipval, rkDailyLimit, rkRr, rkEntry, rkSlPrice, rkBuffer, mbGoal, mbWinrate].forEach((el) => {
+// Universal Sleek Custom Select Enhancer for ALL <select> elements on the site
+const allCustomSelects = [];
+
+function enhanceSelect(selectEl) {
+  if (!selectEl || selectEl.dataset.enhanced) return;
+  selectEl.dataset.enhanced = '1';
+
+  const isCompact = selectEl.closest('.schedule-controls') || selectEl.id === 'rk-plan-mode';
+  const wrapper = document.createElement('div');
+  wrapper.className = `custom-select${isCompact ? ' compact' : ''}`;
+
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'custom-select-trigger';
+  trigger.setAttribute('aria-expanded', 'false');
+  trigger.innerHTML = `<span class="cs-label"></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
+
+  const menu = document.createElement('div');
+  menu.className = 'custom-select-menu';
+
+  function buildOptions() {
+    let html = '';
+    Array.from(selectEl.children).forEach((node) => {
+      if (node.tagName === 'OPTGROUP') {
+        html += `<div class="cs-group">${escHtml(node.label)}</div>`;
+        Array.from(node.children).forEach((opt) => {
+          html += `<button type="button" class="cs-option" data-opt-idx="${opt.index}"><span>${escHtml(opt.textContent)}</span><span class="cs-check"></span></button>`;
+        });
+      } else if (node.tagName === 'OPTION') {
+        html += `<button type="button" class="cs-option" data-opt-idx="${node.index}"><span>${escHtml(node.textContent)}</span><span class="cs-check"></span></button>`;
+      }
+    });
+    menu.innerHTML = html;
+
+    menu.querySelectorAll('.cs-option').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        selectEl.selectedIndex = Number(btn.dataset.optIdx);
+        selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+        selectEl.dispatchEvent(new Event('input', { bubbles: true }));
+        syncUI();
+        wrapper.classList.remove('open');
+        trigger.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
+  function syncUI() {
+    const idx = selectEl.selectedIndex;
+    const opt = selectEl.options[idx];
+    trigger.querySelector('.cs-label').textContent = opt ? opt.textContent : '';
+    menu.querySelectorAll('.cs-option').forEach((btn) => {
+      const isSel = Number(btn.dataset.optIdx) === idx;
+      btn.classList.toggle('selected', isSel);
+      btn.querySelector('.cs-check').textContent = isSel ? '✓' : '';
+    });
+  }
+
+  trigger.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const wasOpen = wrapper.classList.contains('open');
+    allCustomSelects.forEach((item) => {
+      item.wrapper.classList.remove('open');
+      item.trigger.setAttribute('aria-expanded', 'false');
+    });
+    if (!wasOpen) {
+      wrapper.classList.add('open');
+      trigger.setAttribute('aria-expanded', 'true');
+    }
+  });
+
+  selectEl.addEventListener('change', syncUI);
+  selectEl._syncCustomUI = syncUI;
+
+  // Move select outside any parent <label> click hijacking by hiding it and inserting wrapper
+  selectEl.hidden = true;
+  selectEl.parentNode.insertBefore(wrapper, selectEl);
+  wrapper.appendChild(trigger);
+  wrapper.appendChild(menu);
+
+  buildOptions();
+  syncUI();
+  allCustomSelects.push({ wrapper, trigger, syncUI });
+}
+
+document.addEventListener('click', () => {
+  allCustomSelects.forEach((item) => {
+    item.wrapper.classList.remove('open');
+    item.trigger.setAttribute('aria-expanded', 'false');
+  });
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    allCustomSelects.forEach((item) => {
+      item.wrapper.classList.remove('open');
+      item.trigger.setAttribute('aria-expanded', 'false');
+    });
+  }
+});
+
+document.querySelectorAll('select').forEach(enhanceSelect);
+
+rkMode.addEventListener('change', () => {
+  const isDollar = rkMode.value === 'dollar';
+  rkPctWrap.style.display = isDollar ? 'none' : 'flex';
+  rkDollarWrap.style.display = isDollar ? 'flex' : 'none';
+  renderRiskCalculator();
+});
+
+[rkBalance, rkMode, rkPct, rkFixedDollar, rkSl, rkPipval, rkDailyLimit, rkRr, rkEntry, rkDir, rkSlPrice, rkBuffer, mbGoal, mbWinrate, mbRr].forEach((el) => {
   el.addEventListener('input', renderRiskCalculator);
   el.addEventListener('change', renderRiskCalculator);
 });
 
 function renderRiskCalculator() {
   const balance = Math.max(0, parseFloat(rkBalance.value) || 0);
+  const isDollar = rkMode.value === 'dollar';
+  const rawDollar = Math.max(0, parseFloat(rkFixedDollar.value) || 0);
   const rawPct = Math.max(0, parseFloat(rkPct.value) || 0);
-  const pct = rkBuffer.checked ? rawPct * 0.5 : rawPct;
-  const sl = Math.max(0.01, parseFloat(rkSl.value) || 0.01);
+
+  let dollarRisk = isDollar ? rawDollar : balance * (rawPct / 100);
+  if (rkBuffer.checked) dollarRisk *= 0.5;
+  const pct = balance > 0 ? (dollarRisk / balance) * 100 : rawPct;
+
+  const slInput = Math.max(0.01, parseFloat(rkSl.value) || 0.01);
   const pipVal = Math.max(0.01, parseFloat(rkPipval.value) || 0.01);
   const dailyPct = Math.max(0, parseFloat(rkDailyLimit.value) || 0);
   const rr = Math.max(0.5, parseFloat(rkRr.value) || 2);
 
-  const dollarRisk = balance * (pct / 100);
-  const lotSize = dollarRisk / (sl * pipVal);
+  const entry = parseFloat(rkEntry.value);
+  const manualSlPrice = parseFloat(rkSlPrice.value);
+  const tpEl = document.getElementById('rk-tp-price');
+  const selectedOpt = rkPreset.options[rkPreset.selectedIndex];
+  const pipSize = parseFloat(selectedOpt?.dataset?.pipsize || '0.0001');
+  const dec = parseInt(selectedOpt?.dataset?.dec || '4', 10);
+
+  let effectiveSl = slInput;
+  if (!Number.isNaN(entry)) {
+    const isLong = rkDir.value === 'long';
+    const autoSlPrice = isLong ? entry - slInput * pipSize : entry + slInput * pipSize;
+    rkSlPrice.placeholder = `Auto SL: ${autoSlPrice.toFixed(dec)}`;
+    const hasManualSl = !Number.isNaN(manualSlPrice) && manualSlPrice !== entry;
+    const slPrice = hasManualSl ? manualSlPrice : autoSlPrice;
+    if (hasManualSl) {
+      effectiveSl = Math.max(0.01, Math.abs(entry - manualSlPrice) / pipSize);
+    }
+    const dist = entry - slPrice;
+    const tp = entry + dist * rr;
+    const dirLabel = dist >= 0 ? 'Long' : 'Short';
+    tpEl.textContent = `${dirLabel} SL @ ${slPrice.toFixed(dec)} · TP @ ${tp.toFixed(dec)}`;
+  } else {
+    rkSlPrice.placeholder = 'Auto from Entry & SL Pips';
+    tpEl.textContent = 'Enter Entry price for SL & TP levels';
+  }
+
+  const lotSize = dollarRisk / (effectiveSl * pipVal);
   const dailyMax = balance * (dailyPct / 100);
   const maxLosses = dollarRisk > 0 ? Math.floor(dailyMax / dollarRisk) : 0;
   const targetProfit = dollarRisk * rr;
@@ -905,21 +1055,9 @@ function renderRiskCalculator() {
   document.getElementById('rk-dollar-risk').textContent = fmtMoney(dollarRisk);
   document.getElementById('rk-risk-pct-label').textContent = `${pct.toFixed(2)}% of ${fmtMoney(balance)}${rkBuffer.checked ? ' (50% buffer)' : ''}`;
   document.getElementById('rk-lot-size').textContent = `${lotSize.toFixed(2)} lots`;
-  document.getElementById('rk-sl-label').textContent = `At ${sl} pips/pts SL`;
+  document.getElementById('rk-sl-label').textContent = `At ${Number(effectiveSl.toFixed(1))} pips/pts SL`;
   document.getElementById('rk-rr-label').textContent = `1:${rr} Target Profit`;
   document.getElementById('rk-rr-targets').textContent = fmtMoney(targetProfit);
-
-  const entry = parseFloat(rkEntry.value);
-  const slPrice = parseFloat(rkSlPrice.value);
-  const tpEl = document.getElementById('rk-tp-price');
-  if (!Number.isNaN(entry) && !Number.isNaN(slPrice) && entry !== slPrice) {
-    const dist = entry - slPrice;
-    const tp = entry + dist * rr;
-    const dir = dist > 0 ? 'Long' : 'Short';
-    tpEl.textContent = `${dir} TP @ ${tp.toFixed(2)}`;
-  } else {
-    tpEl.textContent = 'Enter Entry & SL price for TP level';
-  }
 
   document.getElementById('rk-daily-max').textContent = fmtMoney(dailyMax);
   document.getElementById('rk-max-losses').textContent = `Stop after ${maxLosses} max loss${maxLosses === 1 ? '' : 'es'}/day`;
@@ -927,40 +1065,65 @@ function renderRiskCalculator() {
   // Monthly Target Breakdown ($100k/mo)
   const monthlyGoal = Math.max(100, parseFloat(mbGoal.value) || 100000);
   const winRate = Math.min(95, Math.max(1, parseFloat(mbWinrate.value) || 55)) / 100;
-  const breakevenWr = (1 / (1 + rr)) * 100;
-  const evPerTrade = dollarRisk * (winRate * rr - (1 - winRate));
+  const mRr = Math.max(0.5, parseFloat(mbRr.value) || 1.5);
+  const breakevenWr = (1 / (1 + mRr)) * 100;
+  const evPerDollarRisk = winRate * mRr - (1 - winRate);
+  const evPerTrade = dollarRisk * evPerDollarRisk;
   const tradesNeeded = evPerTrade > 0 ? Math.ceil(monthlyGoal / evPerTrade) : Infinity;
-  // Capital needed if taking ~20 trades/month at current risk %
-  const evPerDollarRisk = winRate * rr - (1 - winRate);
   const neededRiskPerTrade = evPerDollarRisk > 0 ? monthlyGoal / (20 * evPerDollarRisk) : 0;
   const capNeeded = pct > 0 && neededRiskPerTrade > 0 ? neededRiskPerTrade / (pct / 100) : 0;
 
+  // Compare 1:1.5 vs 1:2 side by side
+  const ev15 = winRate * 1.5 - (1 - winRate);
+  const ev20 = winRate * 2.0 - (1 - winRate);
+  const cap15 = pct > 0 && ev15 > 0 ? (monthlyGoal / (20 * ev15)) / (pct / 100) : 0;
+  const cap20 = pct > 0 && ev20 > 0 ? (monthlyGoal / (20 * ev20)) / (pct / 100) : 0;
+
   document.getElementById('mb-daily').textContent = fmtMoney(monthlyGoal / 20);
   document.getElementById('mb-weekly').textContent = `${fmtMoney(monthlyGoal / 4)} / week`;
-  document.getElementById('mb-win-amt').textContent = fmtMoney(targetProfit);
+  document.getElementById('mb-win-amt').textContent = fmtMoney(dollarRisk * mRr);
   document.getElementById('mb-breakeven').textContent = `Breakeven WR: ${breakevenWr.toFixed(1)}%`;
   const evEl = document.getElementById('mb-ev');
   evEl.textContent = fmtMoney(evPerTrade);
   evEl.className = `kpi-value ${evPerTrade > 0 ? 'pos' : 'neg'}`;
   document.getElementById('mb-trades-needed').textContent =
-    tradesNeeded === Infinity ? 'Win rate below breakeven' : `~${tradesNeeded} trades/mo at current risk`;
-  document.getElementById('mb-cap-needed').textContent = capNeeded > 0 ? fmtMoney(capNeeded) : '—';
+    tradesNeeded === Infinity ? 'Win rate below breakeven' : `~${tradesNeeded} trades/mo at ${fmtMoney(dollarRisk)} risk`;
+  document.getElementById('mb-cap-needed').textContent = capNeeded > 0 ? fmtCardMoney(capNeeded) : '—';
+  document.getElementById('mb-cap-needed').title = capNeeded > 0 ? fmtMoney(capNeeded) : '';
   document.getElementById('mb-cap-sub').textContent = `For ~20 trades/mo @ ${pct.toFixed(1)}% risk`;
+
+  const explainEl = document.getElementById('mb-explain');
+  if (evPerDollarRisk <= 0) {
+    explainEl.innerHTML = `<strong class="neg">Negative Expectancy:</strong> At <strong>1:${mRr} R:R</strong>, you need at least <strong>${breakevenWr.toFixed(1)}% win rate</strong> just to break even. Raise your win rate or switch to <strong>1:2 R:R</strong> (33.3% breakeven).`;
+  } else {
+    explainEl.innerHTML = `
+      <strong>Full Explanation (1:${mRr} R:R at ${(winRate * 100).toFixed(0)}% Win Rate):</strong><br/>
+      • <strong>Daily / Weekly Pace:</strong> To make <strong>${fmtMoney(monthlyGoal)}</strong> in 20 trading days, you need <strong>${fmtMoney(monthlyGoal / 20)}/day</strong> (<strong>${fmtMoney(monthlyGoal / 4)}/week</strong>).<br/>
+      • <strong>Edge Per Trade:</strong> Every <strong>$1</strong> risked makes <strong>${fmtMoney(evPerDollarRisk)}</strong> on average. With your current <strong>${fmtMoney(dollarRisk)}</strong> risk, a win pays <strong>${fmtMoney(dollarRisk * mRr)}</strong> and your average trade makes <strong>${fmtMoney(evPerTrade)}</strong>.<br/>
+      • <strong>1:1.5 vs 1:2 Comparison (20 trades/mo @ ${pct.toFixed(1)}% risk):</strong> At <strong>1:1.5 R:R</strong> (40.0% breakeven), you need ~<strong>${fmtCardMoney(cap15)}</strong> capital. At <strong>1:2 R:R</strong> (33.3% breakeven), you need ~<strong>${fmtCardMoney(cap20)}</strong> capital—because 1:2 pays 33% more per win!
+    `;
+  }
 }
 
 const cmpStart = document.getElementById('cmp-start');
+const cmpTarget = document.getElementById('cmp-target');
 const cmpRate = document.getElementById('cmp-rate');
-const cmpDeposit = document.getElementById('cmp-deposit');
 
-[cmpStart, cmpRate, cmpDeposit].forEach((el) => {
+[cmpStart, cmpTarget, cmpRate].forEach((el) => {
   el.addEventListener('input', renderCompounding);
 });
 
 function renderCompounding() {
   const start = Math.max(1, parseFloat(cmpStart.value) || 1);
+  const target = Math.max(start + 1, parseFloat(cmpTarget.value) || 1000000);
   const rate = Math.max(0, parseFloat(cmpRate.value) || 0) / 100;
-  const deposit = Math.max(0, parseFloat(cmpDeposit.value) || 0);
   const netWorth = getCurrentNetWorth();
+
+  const targetShort = fmtCardMoney(target);
+  document.getElementById('cmp-card-title').textContent = `Weekly Road to ${targetShort}`;
+  document.getElementById('cmp-table-title').textContent = `Weekly Roadmap to ${targetShort}`;
+  document.getElementById('cmp-req-rate').textContent = `Every week until ${targetShort}`;
+  document.getElementById('cmp-time-label').textContent = `Time to Reach ${targetShort}`;
 
   const timeEl = document.getElementById('cmp-time');
   const sumEl = document.getElementById('cmp-summary');
@@ -971,33 +1134,33 @@ function renderCompounding() {
   const MAX_WEEKS = 520;
   const rows = [];
 
-  while (bal < GOAL_AMOUNT && week < MAX_WEEKS && (rate > 0 || deposit > 0)) {
+  while (bal < target && week < MAX_WEEKS && rate > 0) {
     week++;
     const gain = bal * rate;
-    bal = bal + gain + deposit;
+    bal = bal + gain;
     const reached = netWorth >= bal;
-    const isGoal = bal >= GOAL_AMOUNT;
+    const isGoal = bal >= target;
     rows.push(`
       <tr>
         <td><strong>Week ${week}</strong>${isGoal ? ' 🎯' : ''}</td>
-        <td class="pos">+${fmtMoney(gain)}</td>
-        <td><strong>${fmtMoney(bal)}</strong></td>
-        <td><span class="${reached ? 'pos' : 'muted'}">${reached ? '✓ On Track' : isGoal ? '$1M Goal!' : 'Target'}</span></td>
+        <td class="pos">+${fmtCardMoney(gain)}</td>
+        <td><strong>${fmtCardMoney(bal)}</strong></td>
+        <td><span class="${reached ? 'pos' : 'muted'}">${reached ? '✓ On Track' : isGoal ? `${targetShort} Goal!` : 'Target'}</span></td>
       </tr>
     `);
   }
 
-  if (bal >= GOAL_AMOUNT) {
+  if (bal >= target) {
     const yrs = (week / 52).toFixed(1);
     timeEl.textContent = `Week ${week} (${yrs} yrs)`;
-    sumEl.textContent = `From ${fmtMoney(start)} to $1,000,000 at ${(rate * 100).toFixed(1)}%/wk + ${fmtMoney(deposit)}/wk.`;
+    sumEl.textContent = `Pure compounding from ${fmtMoney(start)} to ${targetShort} at ${(rate * 100).toFixed(1)}%/wk.`;
   } else {
     timeEl.textContent = '> 10 yrs';
-    sumEl.textContent = 'Increase weekly % or weekly deposit to reach $1,000,000 within 10 years.';
+    sumEl.textContent = `Increase weekly % or starting balance to reach ${targetShort} within 10 years.`;
   }
 
   if (rows.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="4" class="muted">Enter a positive weekly growth % or deposit to build your roadmap.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="4" class="muted">Enter a positive weekly growth % to build your roadmap.</td></tr>';
     return;
   }
 
