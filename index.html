@@ -6,7 +6,7 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <title>Journey Road to $1M — Risk &amp; Session Tracker</title>
   <link rel="apple-touch-icon" href="./favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=16" />
 </head>
 <body>
   <div class="app-shell">
@@ -133,7 +133,7 @@
                 </label>
                 <label>
                   Stop Loss (Pips / Points)
-                  <input type="number" step="0.1" min="0.1" id="rk-sl" value="20" />
+                  <input type="number" step="0.1" min="0.1" id="rk-sl" value="50" />
                 </label>
               </div>
               <div class="row-2">
@@ -150,7 +150,7 @@
                       <option value="11.3" data-pipsize="0.0001" data-dec="5">USD/CHF (~$11.30 / pip)</option>
                     </optgroup>
                     <optgroup label="Metals &amp; Commodities">
-                      <option value="10" data-pipsize="0.1" data-dec="2">XAU/USD Gold ($10 / 0.10 move)</option>
+                      <option value="10" data-pipsize="0.1" data-dec="2" selected>XAU/USD Gold ($10 / 0.10 move)</option>
                       <option value="50" data-pipsize="0.01" data-dec="3">XAG/USD Silver ($50 / 0.01 move)</option>
                       <option value="10" data-pipsize="0.01" data-dec="2">USOIL WTI ($10 / 0.01 move)</option>
                     </optgroup>
@@ -218,6 +218,7 @@
                 <option value="safe">Prop Safe (1% Risk)</option>
                 <option value="balanced">Balanced (2% Risk)</option>
                 <option value="high">High Risk Plan (5%–10%)</option>
+                <option value="dollar">Fixed Dollar Risk ($)</option>
               </select>
             </div>
             <div class="habits-list" id="rk-plan-rules">
@@ -238,6 +239,13 @@
               <span class="muted">Exact math &amp; full explanation to hit your monthly goal</span>
             </div>
             <div class="schedule-controls">
+              <select id="plan-lot-mode" style="padding:6px 10px; font-size:13px;">
+                <option value="auto" selected>Auto Lot Size</option>
+                <option value="none">No Auto Lot Size</option>
+              </select>
+              <label class="inline-mini" id="plan-sl-wrap">SL Pips
+                <input type="number" id="plan-sl" value="50" min="1" max="500" step="1" />
+              </label>
               <label class="inline-mini">R:R
                 <select id="mb-rr" style="padding:6px 8px; font-size:13px;">
                   <option value="1.5" selected>1:1.5 R:R</option>
@@ -388,6 +396,10 @@
                 <span>Profit Goal</span>
                 <strong class="pos" id="ses-day-goal">+$6.00</strong>
               </div>
+              <div class="mini-stat" id="ses-lot-stat">
+                <span id="ses-lot-label">Lot Size (50 pips)</span>
+                <strong class="pos" id="ses-day-lot">0.04 lots</strong>
+              </div>
               <div class="mini-stat">
                 <span id="ses-risk-label">Max Risk (1:1.5)</span>
                 <strong class="neg" id="ses-day-risk">-$4.00</strong>
@@ -475,6 +487,13 @@
               </label>
               <label class="inline-mini">Days
                 <input type="number" id="plan-days" value="35" min="1" max="365" step="1" />
+              </label>
+              <select id="plan-lot-mode" style="padding:6px 10px; font-size:13px;">
+                <option value="auto" selected>Auto Lot Size</option>
+                <option value="none">No Auto Lot Size</option>
+              </select>
+              <label class="inline-mini" id="plan-sl-wrap">SL Pips
+                <input type="number" id="plan-sl" value="50" min="1" max="500" step="1" />
               </label>
               <label class="inline-mini">R:R
                 <select id="plan-rr" style="padding:6px 8px; font-size:13px;">
@@ -730,6 +749,13 @@
               <span class="muted">Exact math &amp; full explanation to hit your monthly goal</span>
             </div>
             <div class="schedule-controls">
+              <select id="plan-lot-mode" style="padding:6px 10px; font-size:13px;">
+                <option value="auto" selected>Auto Lot Size</option>
+                <option value="none">No Auto Lot Size</option>
+              </select>
+              <label class="inline-mini" id="plan-sl-wrap">SL Pips
+                <input type="number" id="plan-sl" value="50" min="1" max="500" step="1" />
+              </label>
               <label class="inline-mini">R:R
                 <select id="mb-rr" style="padding:6px 8px; font-size:13px;">
                   <option value="1.5" selected>1:1.5 R:R</option>
@@ -845,6 +871,13 @@
               <span class="muted">Exact math &amp; full explanation to hit your monthly goal</span>
             </div>
             <div class="schedule-controls">
+              <select id="plan-lot-mode" style="padding:6px 10px; font-size:13px;">
+                <option value="auto" selected>Auto Lot Size</option>
+                <option value="none">No Auto Lot Size</option>
+              </select>
+              <label class="inline-mini" id="plan-sl-wrap">SL Pips
+                <input type="number" id="plan-sl" value="50" min="1" max="500" step="1" />
+              </label>
               <label class="inline-mini">R:R
                 <select id="mb-rr" style="padding:6px 8px; font-size:13px;">
                   <option value="1.5" selected>1:1.5 R:R</option>
@@ -939,6 +972,6 @@
     </main>
   </div>
 
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>

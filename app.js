@@ -62,7 +62,7 @@ const DEFAULT_STATE = {
   lifeLogs: [],
   followers: { yt: 0, ig: 0 },
   roadmapDone: [],
-  sessionPlan: { style: 'compounding', start: 100, target: 100000, rate: 26.57, days: 35, rr: 1.5, wdEvery: 7, wdPct: 25 },
+  sessionPlan: { style: 'compounding', start: 100, target: 100000, rate: 26.57, days: 35, lotMode: 'auto', slPips: 50, rr: 1.5, wdEvery: 7, wdPct: 25 },
   sessionLogs: {}, // { [dayNumber]: { pnl: number, wd: number, followed: boolean } }
   sessionChecks: [], // ['r1', 'r2', 'r3']
   habits: [
@@ -198,6 +198,8 @@ const planStartEl = document.getElementById('plan-start');
 const planTargetEl = document.getElementById('plan-target');
 const planRateEl = document.getElementById('plan-rate');
 const planDaysEl = document.getElementById('plan-days');
+const planLotModeEl = document.getElementById('plan-lot-mode');
+const planSlEl = document.getElementById('plan-sl');
 const planRrEl = document.getElementById('plan-rr');
 const planWdEveryEl = document.getElementById('plan-wd-every');
 const planWdPctEl = document.getElementById('plan-wd-pct');
@@ -227,6 +229,8 @@ planStartEl.value = state.sessionPlan.start;
 planTargetEl.value = state.sessionPlan.target ?? 10000;
 planRateEl.value = state.sessionPlan.rate;
 planDaysEl.value = state.sessionPlan.days;
+planLotModeEl.value = state.sessionPlan.lotMode ?? 'auto';
+planSlEl.value = state.sessionPlan.slPips ?? 50;
 planRrEl.value = state.sessionPlan.rr ?? 1.5;
 planWdEveryEl.value = state.sessionPlan.wdEvery ?? 7;
 planWdPctEl.value = state.sessionPlan.wdPct ?? 25;
@@ -254,22 +258,24 @@ planStyleEl.addEventListener('change', () => {
   renderSessionAndGraph();
 });
 
-[planStartEl, planTargetEl, planDaysEl, planRrEl, planWdEveryEl, planWdPctEl].forEach((el) => {
+[planStartEl, planTargetEl, planDaysEl, planLotModeEl, planSlEl, planRrEl, planWdEveryEl, planWdPctEl].forEach((el) => {
   const handler = () => {
     const start = Math.max(1, parseFloat(planStartEl.value) || 100);
     const target = Math.max(1, parseFloat(planTargetEl.value) || 100000);
     const days = Math.min(365, Math.max(1, parseInt(planDaysEl.value || '35', 10)));
+    const lotMode = planLotModeEl.value || 'auto';
+    const slPips = Math.max(1, parseFloat(planSlEl.value) || 50);
     const rr = Math.max(0.5, parseFloat(planRrEl.value || '1.5'));
     const wdEvery = Math.min(60, Math.max(0, parseInt(planWdEveryEl.value || '0', 10)));
     const wdPct = Math.min(90, Math.max(0, parseFloat(planWdPctEl.value || '0')));
     let rate = Math.max(0.1, parseFloat(planRateEl.value) || 6);
 
-    if (planStyleEl.value === 'compounding' && el !== planRrEl) {
+    if (planStyleEl.value === 'compounding' && el !== planRrEl && el !== planLotModeEl && el !== planSlEl) {
       rate = solveRateForTarget(start, target, days, wdEvery, wdPct);
       planRateEl.value = rate;
     }
 
-    state.sessionPlan = { style: planStyleEl.value, start, target, rate, days, rr, wdEvery, wdPct };
+    state.sessionPlan = { style: planStyleEl.value, start, target, rate, days, lotMode, slPips, rr, wdEvery, wdPct };
     saveState();
     renderSessionAndGraph();
   };
@@ -330,7 +336,7 @@ function renderSessionChecklistCount() {
 }
 
 function buildScheduleDays() {
-  const { style = 'compounding', start, rate, days, rr = 1.5, wdEvery = 7, wdPct = 25 } = state.sessionPlan;
+  const { style = 'compounding', start, rate, days, slPips = 50, rr = 1.5, wdEvery = 7, wdPct = 25 } = state.sessionPlan;
   const r = rate / 100;
   const wdR = wdPct / 100;
   let bal = start;
@@ -338,6 +344,7 @@ function buildScheduleDays() {
   for (let d = 1; d <= days; d++) {
     const profitGoal = style === 'normal' ? start * r : bal * r;
     const maxRisk = profitGoal / rr;
+    const lotSize = maxRisk / (slPips * 10); // $10/pip/lot (Gold & Forex Standard)
     const preWdEnd = bal + profitGoal;
     const isCheckpoint = wdEvery > 0 && d % wdEvery === 0;
     const plannedWd = isCheckpoint ? preWdEnd * wdR : 0;
@@ -347,6 +354,7 @@ function buildScheduleDays() {
       startBal: bal,
       profitGoal,
       maxRisk,
+      lotSize,
       isCheckpoint,
       plannedWd,
       targetEnd,
@@ -461,6 +469,16 @@ function renderSessionAndGraph() {
   document.getElementById('ses-day-start').textContent = fmtMoney(active.startBal);
   document.getElementById('ses-day-end').textContent = fmtMoney(active.targetEnd);
   document.getElementById('ses-day-goal').textContent = `+${fmtMoney(active.profitGoal)}`;
+  const isAutoLot = (state.sessionPlan.lotMode ?? 'auto') === 'auto';
+  const slPips = state.sessionPlan.slPips ?? 50;
+  const lotStatEl = document.getElementById('ses-lot-stat');
+  const slWrapEl = document.getElementById('plan-sl-wrap');
+  if (lotStatEl) lotStatEl.style.display = isAutoLot ? 'flex' : 'none';
+  if (slWrapEl) slWrapEl.style.display = isAutoLot ? 'flex' : 'none';
+  const lotLabelEl = document.getElementById('ses-lot-label');
+  const dayLotEl = document.getElementById('ses-day-lot');
+  if (lotLabelEl) lotLabelEl.textContent = `Lot Size (${slPips} pips)`;
+  if (dayLotEl) dayLotEl.textContent = `${active.lotSize.toFixed(2)} lots`;
   document.getElementById('ses-risk-label').textContent = `Max Risk (1:${state.sessionPlan.rr ?? 1.5})`;
   document.getElementById('ses-day-risk').textContent = `-${fmtMoney(active.maxRisk)}`;
   document.getElementById('ses-hit-goal').textContent = `Hit Goal (+${fmtMoney(active.profitGoal)})`;
@@ -608,6 +626,9 @@ function renderScheduleList(schedule, logs, activeDayNum) {
     return;
   }
 
+  const isAutoLot = (state.sessionPlan.lotMode ?? 'auto') === 'auto';
+  const slPips = state.sessionPlan.slPips ?? 50;
+
   if (scheduleView === 'board') {
     container.innerHTML = `<div class="board-grid">${filtered
       .map((s) => {
@@ -625,6 +646,7 @@ function renderScheduleList(schedule, logs, activeDayNum) {
               }
             </div>
             <div class="muted" style="font-size:12px;">Goal: <span class="pos" title="${fmtMoney(s.profitGoal)}">+${fmtCardMoney(s.profitGoal)}</span> · Risk: <span class="neg" title="${fmtMoney(s.maxRisk)}">-${fmtCardMoney(s.maxRisk)}</span></div>
+            ${isAutoLot ? `<div class="muted" style="font-size:12px;">Lot (${slPips}p): <strong class="pos">${s.lotSize.toFixed(2)}</strong></div>` : ''}
             ${s.isCheckpoint ? `<div class="wd-gold" style="font-size:12px;">Plan W/D: <strong title="${fmtMoney(s.plannedWd)}">${fmtCardMoney(s.plannedWd)}</strong></div>` : ''}
             <div style="font-size:14px;">Target: <strong title="${fmtMoney(s.targetEnd)}">${fmtCardMoney(s.targetEnd)}</strong></div>
             ${
@@ -645,6 +667,7 @@ function renderScheduleList(schedule, logs, activeDayNum) {
               <th>Day</th>
               <th>Start</th>
               <th>Max Risk (1:${state.sessionPlan.rr ?? 1.5})</th>
+              ${isAutoLot ? `<th>Lot (${slPips}p)</th>` : ''}
               <th>Profit Goal</th>
               <th>Plan W/D</th>
               <th>Target End</th>
@@ -661,6 +684,7 @@ function renderScheduleList(schedule, logs, activeDayNum) {
                     <td><strong>Day ${s.day}</strong>${s.isCheckpoint ? ' 💸' : ''}</td>
                     <td>${fmtMoney(s.startBal)}</td>
                     <td class="neg">-${fmtMoney(s.maxRisk)}</td>
+                    ${isAutoLot ? `<td class="pos"><strong>${s.lotSize.toFixed(2)}</strong></td>` : ''}
                     <td class="pos">+${fmtMoney(s.profitGoal)}</td>
                     <td class="${s.isCheckpoint ? 'wd-gold' : ''}">${s.isCheckpoint ? fmtMoney(s.plannedWd) : '—'}</td>
                     <td><strong>${fmtMoney(s.targetEnd)}</strong></td>
@@ -865,13 +889,32 @@ const RISK_PLANS = {
       '5. Switch back to 1% Prop Safe mode once your account reaches your target tier.',
     ],
   },
+  dollar: {
+    pct: 1,
+    daily: 3,
+    rules: [
+      '1. <strong>Fixed Dollar Mode:</strong> Risk a set dollar amount (e.g., <strong>$100</strong> or <strong>$300</strong>) per trade.',
+      '2. Use <strong>XAU/USD Gold</strong> with a <strong>50-pip max SL</strong> for consistent lot sizing.',
+      '3. Target <strong>1:1.5 or 1:2 Risk-to-Reward</strong>.',
+      '4. Never widen your stop loss once in a trade.',
+      '5. Stop for the day once your daily target or loss limit hits.',
+    ],
+  },
 };
 
 rkPlanMode.addEventListener('change', () => {
-  const plan = RISK_PLANS[rkPlanMode.value] || RISK_PLANS.safe;
-  rkPct.value = plan.pct;
+  const modeVal = rkPlanMode.value;
+  const plan = RISK_PLANS[modeVal] || RISK_PLANS.safe;
+  if (modeVal === 'dollar') {
+    rkMode.value = 'dollar';
+    rkMode.dispatchEvent(new Event('change'));
+  } else {
+    rkMode.value = 'pct';
+    rkMode.dispatchEvent(new Event('change'));
+    rkPct.value = plan.pct;
+  }
   rkDailyLimit.value = plan.daily;
-  cmpRate.value = plan.weekly;
+  cmpRate.value = plan.weekly || 8;
   rkPlanRules.innerHTML = plan.rules.map((r) => `<div class="habit-row"><span>${r}</span></div>`).join('');
   renderRiskCalculator();
   renderCompounding();

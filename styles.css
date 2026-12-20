@@ -509,6 +509,11 @@ select optgroup {
   min-width: 110px;
 }
 
+.custom-select.compact {
+  width: auto;
+  min-width: 135px;
+}
+
 .custom-select.compact .custom-select-trigger {
   padding: 6px 10px;
   font-size: 13px;
@@ -847,7 +852,7 @@ th {
 
 .session-metrics {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   gap: 10px;
 }
 
