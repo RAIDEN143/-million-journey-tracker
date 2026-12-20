@@ -6,7 +6,7 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <title>Journey Road to $1M — Risk &amp; Session Tracker</title>
   <link rel="apple-touch-icon" href="./favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=16" />
+  <link rel="stylesheet" href="styles.css?v=17" />
 </head>
 <body>
   <div class="app-shell">
@@ -239,13 +239,6 @@
               <span class="muted">Exact math &amp; full explanation to hit your monthly goal</span>
             </div>
             <div class="schedule-controls">
-              <select id="plan-lot-mode" style="padding:6px 10px; font-size:13px;">
-                <option value="auto" selected>Auto Lot Size</option>
-                <option value="none">No Auto Lot Size</option>
-              </select>
-              <label class="inline-mini" id="plan-sl-wrap">SL Pips
-                <input type="number" id="plan-sl" value="50" min="1" max="500" step="1" />
-              </label>
               <label class="inline-mini">R:R
                 <select id="mb-rr" style="padding:6px 8px; font-size:13px;">
                   <option value="1.5" selected>1:1.5 R:R</option>
@@ -741,61 +734,6 @@
           </div>
         </div>
 
-        <!-- Monthly Profit Breakdown ($100k/mo) -->
-        <div class="card" style="margin-top: 20px;">
-          <div class="card-head" style="flex-wrap: wrap; gap: 12px;">
-            <div>
-              <h3 id="mb-title">Monthly Target Breakdown (1:1.5 &amp; 1:2 R:R)</h3>
-              <span class="muted">Exact math &amp; full explanation to hit your monthly goal</span>
-            </div>
-            <div class="schedule-controls">
-              <select id="plan-lot-mode" style="padding:6px 10px; font-size:13px;">
-                <option value="auto" selected>Auto Lot Size</option>
-                <option value="none">No Auto Lot Size</option>
-              </select>
-              <label class="inline-mini" id="plan-sl-wrap">SL Pips
-                <input type="number" id="plan-sl" value="50" min="1" max="500" step="1" />
-              </label>
-              <label class="inline-mini">R:R
-                <select id="mb-rr" style="padding:6px 8px; font-size:13px;">
-                  <option value="1.5" selected>1:1.5 R:R</option>
-                  <option value="2">1:2 R:R</option>
-                  <option value="3">1:3 R:R</option>
-                </select>
-              </label>
-              <label class="inline-mini">Monthly Goal $
-                <input type="number" id="mb-goal" value="100000" min="1000" step="5000" style="width:105px;" />
-              </label>
-              <label class="inline-mini">Win Rate %
-                <input type="number" id="mb-winrate" value="55" min="10" max="95" step="1" />
-              </label>
-            </div>
-          </div>
-          <div class="kpi-grid" style="margin-bottom: 14px;">
-            <div class="kpi-card">
-              <span class="kpi-label">Daily Target (20 days)</span>
-              <strong class="kpi-value pos" id="mb-daily">$5,000.00</strong>
-              <span class="kpi-sub" id="mb-weekly">$25,000 / week</span>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label">Profit / Win (at current risk)</span>
-              <strong class="kpi-value pos" id="mb-win-amt">$150.00</strong>
-              <span class="kpi-sub" id="mb-breakeven">Breakeven WR: 40.0%</span>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label">Avg Expected / Trade</span>
-              <strong class="kpi-value" id="mb-ev">$0.00</strong>
-              <span class="kpi-sub" id="mb-trades-needed">0 trades/month needed</span>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label">Capital Needed</span>
-              <strong class="kpi-value" id="mb-cap-needed">$0.00</strong>
-              <span class="kpi-sub" id="mb-cap-sub">For ~20 trades/month</span>
-            </div>
-          </div>
-          <div class="goal-mini" id="mb-explain" style="font-size: 13px; line-height: 1.6;"></div>
-        </div>
-
         <div class="grid-form-table" style="margin-top: 20px;">
           <div class="card">
             <h3>Daily Life Log (What I Did Today)</h3>
@@ -863,61 +801,6 @@
           </div>
         </div>
 
-        <!-- Monthly Profit Breakdown ($100k/mo) -->
-        <div class="card" style="margin-top: 20px;">
-          <div class="card-head" style="flex-wrap: wrap; gap: 12px;">
-            <div>
-              <h3 id="mb-title">Monthly Target Breakdown (1:1.5 &amp; 1:2 R:R)</h3>
-              <span class="muted">Exact math &amp; full explanation to hit your monthly goal</span>
-            </div>
-            <div class="schedule-controls">
-              <select id="plan-lot-mode" style="padding:6px 10px; font-size:13px;">
-                <option value="auto" selected>Auto Lot Size</option>
-                <option value="none">No Auto Lot Size</option>
-              </select>
-              <label class="inline-mini" id="plan-sl-wrap">SL Pips
-                <input type="number" id="plan-sl" value="50" min="1" max="500" step="1" />
-              </label>
-              <label class="inline-mini">R:R
-                <select id="mb-rr" style="padding:6px 8px; font-size:13px;">
-                  <option value="1.5" selected>1:1.5 R:R</option>
-                  <option value="2">1:2 R:R</option>
-                  <option value="3">1:3 R:R</option>
-                </select>
-              </label>
-              <label class="inline-mini">Monthly Goal $
-                <input type="number" id="mb-goal" value="100000" min="1000" step="5000" style="width:105px;" />
-              </label>
-              <label class="inline-mini">Win Rate %
-                <input type="number" id="mb-winrate" value="55" min="10" max="95" step="1" />
-              </label>
-            </div>
-          </div>
-          <div class="kpi-grid" style="margin-bottom: 14px;">
-            <div class="kpi-card">
-              <span class="kpi-label">Daily Target (20 days)</span>
-              <strong class="kpi-value pos" id="mb-daily">$5,000.00</strong>
-              <span class="kpi-sub" id="mb-weekly">$25,000 / week</span>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label">Profit / Win (at current risk)</span>
-              <strong class="kpi-value pos" id="mb-win-amt">$150.00</strong>
-              <span class="kpi-sub" id="mb-breakeven">Breakeven WR: 40.0%</span>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label">Avg Expected / Trade</span>
-              <strong class="kpi-value" id="mb-ev">$0.00</strong>
-              <span class="kpi-sub" id="mb-trades-needed">0 trades/month needed</span>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label">Capital Needed</span>
-              <strong class="kpi-value" id="mb-cap-needed">$0.00</strong>
-              <span class="kpi-sub" id="mb-cap-sub">For ~20 trades/month</span>
-            </div>
-          </div>
-          <div class="goal-mini" id="mb-explain" style="font-size: 13px; line-height: 1.6;"></div>
-        </div>
-
         <div class="grid-form-table" style="margin-top: 20px;">
           <div class="card">
             <h3>Log Content Published</h3>
@@ -972,6 +855,6 @@
     </main>
   </div>
 
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=17"></script>
 </body>
 </html>
